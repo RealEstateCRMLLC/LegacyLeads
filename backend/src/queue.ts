@@ -1,4 +1,4 @@
-import { Queue, Worker, Job } from 'bullmq';
+import { Queue, Worker, type Job } from 'bullmq';
 import * as dotenv from 'dotenv';
 import { deductCredits } from './credits.js';
 import { isWithinLegalCallHours } from './compliance.js';
@@ -71,3 +71,30 @@ aiSyncWorker.on('completed', (job: Job) => {
 aiSyncWorker.on('failed', (job: Job | undefined, err: Error) => {
     console.error(`Worker reported job ${job?.id} as failed:`, err);
 });
+
+// BullMQ's IORedis connection retries forever while Redis is down. Without
+// an 'error' listener the events become uncaught exceptions and Node dumps a
+// full AggregateError stack to stderr on EVERY retry (~860KB/hr observed with
+// Redis absent). Throttled handlers keep one visible breadcrumb without the
+// log flood.
+function makeThrottledErrorHandler(label: string) {
+    let lastLogAt = 0;
+    let suppressed = 0;
+    return (err: Error) => {
+        const now = Date.now();
+        if (now - lastLogAt > 5 * 60_000) {
+            console.error(
+                `[${label}] Redis unavailable`,
+                err?.message || err,
+                suppressed > 0 ? `(+${suppressed} similar errors suppressed)` : '',
+            );
+            lastLogAt = now;
+            suppressed = 0;
+        } else {
+            suppressed++;
+        }
+    };
+}
+
+aiSyncQueue.on('error', makeThrottledErrorHandler('AI_Sync_Queue'));
+aiSyncWorker.on('error', makeThrottledErrorHandler('AI_Sync_Worker'));
