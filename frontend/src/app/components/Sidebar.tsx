@@ -7,7 +7,7 @@
  * which needs browser routing state. Every nav item is a real Next.js
  * Link so pages are deep-linkable and browser back/forward works.
  */
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -41,6 +41,9 @@ const systemNav: NavItem[] = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  // v0.67.105: "Add More" was a dead <button> (title only, no handler) — the same
+  // silent-failure class as OmniSearch's AI Recommendations. Honest disclosure now.
+  const [showBillingNote, setShowBillingNote] = useState(false);
 
   function NavRow({ item }: { item: NavItem }) {
     const active =
@@ -111,11 +114,19 @@ export default function Sidebar() {
             <span className="text-xs text-blue-400 font-medium">PREMIUM</span>
           </div>
           <button
+            onClick={() => setShowBillingNote((v) => !v)}
+            aria-expanded={showBillingNote}
             className="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2 px-4 rounded transition-colors text-sm"
             title="Purchase additional skip-trace and enrichment credits"
           >
             Add More
           </button>
+          {showBillingNote && (
+            <p className="mt-2 text-xs text-gray-400 leading-relaxed">
+              Billing is not connected in this build — the credits shown above are demo
+              figures. Purchases open with the pilot launch.
+            </p>
+          )}
         </div>
       </div>
     </div>
