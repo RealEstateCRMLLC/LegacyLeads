@@ -70,16 +70,24 @@ export default function SettingsPage() {
   }
 
   async function testConnection(id: string) {
+    const source = sources.find((s) => s.id === id);
+    if (!source) return;
     setTesting(id);
-    // Simulated test — real implementation will hit /health on each source.
-    await new Promise((r) => setTimeout(r, 1200));
-    setSources((prev) =>
-      prev.map((s) =>
-        s.id === id
-          ? { ...s, status: Math.random() > 0.3 ? 'connected' : 'disconnected' }
-          : s,
-      ),
-    );
+    try {
+      const res = await fetch(source.endpoint, {
+        method: 'HEAD',
+        mode: 'no-cors',
+        signal: AbortSignal.timeout(8000),
+      });
+      // no-cors yields an opaque response; reaching here without throw means the host resolved.
+      setSources((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, status: 'connected' } : s)),
+      );
+    } catch {
+      setSources((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, status: 'disconnected' } : s)),
+      );
+    }
     setTesting(null);
   }
 
