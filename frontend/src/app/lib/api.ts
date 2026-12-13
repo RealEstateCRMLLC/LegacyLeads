@@ -8,9 +8,13 @@
 
 // The legacyleads backend listens on PORT (default 3001) but the tray
 // orchestrator assigns 3006 to avoid colliding with leadg on 3001.
-// Override with NEXT_PUBLIC_API_URL at build time if needed.
+// Production: NEXT_PUBLIC_API_URL is baked at build time via .env.production.
+// Runtime: LEGACYLEADS_API_URL (server-side, not NEXT_PUBLIC_) can override
+// on the server without a rebuild.
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3006';
+  process.env.LEGACYLEADS_API_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  'http://localhost:3006';
 
 /** Mirrors backend `UnifiedPropertyRecord` (RESO Web API standard). */
 export interface PropertyRecord {
@@ -66,8 +70,8 @@ export async function fetchListings(): Promise<{
     const json = await res.json();
     // Backend returns { data: rows, count }; older mocks used { listings } or a bare array.
     return { data: Array.isArray(json) ? json : (json.data ?? json.listings ?? []), error: null };
-  } catch (e) {
-    return { data: [], error: e instanceof Error ? e.message : 'API unreachable' };
+  } catch {
+    return { data: [], error: 'The leads data service could not be reached.' };
   }
 }
 

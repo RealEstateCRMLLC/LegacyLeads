@@ -91,8 +91,7 @@ export default async function ContactsPage() {
     >
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm">
-          <strong>API unreachable:</strong> {error}. Start the legacyleads backend on port 3006
-          (<code>cd apps/legacyleads/backend && npm run dev</code>).
+          <strong>Data service unreachable:</strong> {error}. The leads data service is not responding — try again shortly or contact support.
         </div>
       )}
 
