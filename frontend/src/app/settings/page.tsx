@@ -4,9 +4,11 @@
  * Options & Sync — data source configuration and sync controls.
  *
  * Why client component: form inputs and the "Test Connection" button need
- * local state and event handlers. The page manages the backend's sync
- * endpoints and persists settings to localStorage (server-side persistence
- * lands when the backend gains a settings API).
+ * local state and event handlers. Settings persist to localStorage only
+ * (server-side persistence lands when the backend gains a settings API).
+ * The bundled sources below are SAMPLES (example.com placeholders) — they
+ * are not live feeds and nothing syncs from them until real endpoints and
+ * keys are configured.
  */
 import React, { useState } from 'react';
 import PageShell from '../components/PageShell';
@@ -33,23 +35,23 @@ const DEFAULT_SOURCES: SyncSource[] = [
   {
     id: 'mls',
     name: 'MLS Feed (RESO Web API)',
-    description: 'Primary listing data via RESO OData endpoints. Auto-sync every 15 minutes.',
+    description: 'Sample endpoint — replace with your MLS RESO OData URL before enabling.',
     endpoint: 'https://mls.example.com/odata/Property',
-    enabled: true,
+    enabled: false,
     status: 'unknown',
   },
   {
     id: 'county',
     name: 'County Records',
-    description: 'Assessor and recorder data for ownership and equity augmentation.',
+    description: 'Sample endpoint — replace with your assessor/recorder API before enabling.',
     endpoint: 'https://county.example.com/api/records',
-    enabled: true,
+    enabled: false,
     status: 'unknown',
   },
   {
     id: 'skiptrace',
     name: 'Skip Trace Provider',
-    description: 'Owner phone and email enrichment. Consumes credits per lookup.',
+    description: 'Sample endpoint — replace with your enrichment provider URL. Consumes credits per lookup.',
     endpoint: 'https://api.skiptrace.example.com/v2',
     enabled: false,
     status: 'unknown',
@@ -137,6 +139,11 @@ export default function SettingsPage() {
           <Database className="w-5 h-5 text-blue-500" />
           <h2 className="font-semibold text-gray-800">Data Sources</h2>
         </div>
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">
+          Sample configuration. The bundled <code>*.example.com</code> endpoints are placeholders,
+          not live feeds — replace them with your real source URLs and keep them disabled until
+          they are. Settings save to this browser only (no server-side sync is running yet).
+        </p>
         <div className="space-y-4">
           {sources.map((src) => (
             <div key={src.id} className="border border-gray-100 rounded-lg p-4">
@@ -145,6 +152,11 @@ export default function SettingsPage() {
                   <div className="flex items-center gap-2">
                     <Globe className="w-4 h-4 text-gray-400" />
                     <p className="font-semibold text-gray-800 text-sm">{src.name}</p>
+                    {src.endpoint.includes('example.com') && (
+                      <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                        SAMPLE
+                      </span>
+                    )}
                     {src.status === 'connected' && (
                       <span className="flex items-center gap-1 text-xs text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                         <CheckCircle className="w-3 h-3" /> Connected
@@ -199,13 +211,17 @@ export default function SettingsPage() {
               <input
                 type="password"
                 placeholder={field.placeholder}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono"
+                disabled
+                title="Format example only — this page does not store keys yet. Provision keys server-side in .env when the settings API lands."
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono bg-gray-50 text-gray-400 cursor-not-allowed"
               />
             </div>
           ))}
         </div>
         <p className="text-xs text-gray-400 mt-3">
-          Keys are stored in your local environment (<code>.env</code>) and never sent to third parties.
+          Format examples only — nothing is entered or stored here. Keys are provisioned
+          server-side (local <code>.env</code>) when the backend settings API lands; this page
+          never transmits credentials.
         </p>
       </div>
     </PageShell>
