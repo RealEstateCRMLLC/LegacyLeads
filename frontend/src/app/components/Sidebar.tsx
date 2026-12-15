@@ -110,8 +110,8 @@ export default function Sidebar() {
         <div className="bg-gray-800 p-4 rounded-lg mt-4 border border-gray-700">
           <p className="text-sm font-semibold text-gray-300">Available Credits</p>
           <div className="flex justify-between items-baseline mt-1 mb-3">
-            <span className="text-2xl font-bold text-white">4,250</span>
-            <span className="text-xs text-blue-400 font-medium">PREMIUM</span>
+            <span className="text-2xl font-bold text-gray-500">—</span>
+            <span className="text-xs text-gray-500 font-medium">Not connected</span>
           </div>
           <button
             onClick={() => setShowBillingNote((v) => !v)}
